@@ -1,10 +1,18 @@
 #!/bin/bash
-# Marquee plugin uninstall (safe to run again): stop the names script and remove the saved spoken names.
-# The connection settings stay (in plugindata/fpp-marquee), because FPP can run this while
-# reinstalling or updating the plugin; use Disconnect on the plugin page to forget your website.
-# The names break playlists and their audio stay too, since your show may use them.
+# Marquee plugin uninstall. On a reinstall or update (FPP_PLUGIN_REINSTALL=1) the settings and files stay.
+# A real uninstall removes everything the plugin made: your own names break playlists go back the way they
+# were, the playlists Marquee made are deleted, and so are its files in music and the website key.
 : "${FPPDIR:=/opt/fpp}"
 . "${FPPDIR}/scripts/common"
-"$(dirname "$0")/marquee.sh" stop
-rm -f "${MEDIADIR}"/music/marquee-voice-* 2>/dev/null
+HERE="$(dirname "$0")"
+"$HERE/marquee.sh" stop
+if [ "${FPP_PLUGIN_REINSTALL:-}" = "1" ]; then
+	exit 0
+fi
+"$HERE/marquee.sh" uninstall 2>/dev/null
+rm -f "${MEDIADIR}"/music/fpp-marquee-* 2>/dev/null
+rm -f "${MEDIADIR}"/music/marquee-voice-* "${MEDIADIR}"/music/marquee-say-* "${MEDIADIR}"/music/marquee-names-mix-* \
+	"${MEDIADIR}"/music/marquee-break-*.wav "${MEDIADIR}"/music/.marquee-mix.part 2>/dev/null
+rm -rf "${MEDIADIR}/plugindata/fpp-marquee"
+rm -f "${LOGDIR:-${MEDIADIR}/logs}/plugin-fpp-marquee.log"
 exit 0

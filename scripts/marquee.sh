@@ -1,5 +1,5 @@
 #!/bin/bash
-# Start / stop the Marquee names script.   marquee.sh start|stop|restart|status
+# Start / stop the Marquee names script.   marquee.sh start|stop|restart|status|restore|uninstall
 # Runs it as the fpp user, in the background, with its log in FPP's logs folder.
 : "${FPPDIR:=/opt/fpp}"
 . "${FPPDIR}/scripts/common" 2>/dev/null
@@ -11,6 +11,7 @@ DATA="${MEDIADIR}/plugindata/fpp-marquee"
 CONF="${DATA}/marquee_names.json"
 LOG="${LOGDIR}/plugin-fpp-marquee.log"
 SCRIPT="${PLUGIN_DIR}/marquee_names.py"
+MUSIC="${MEDIADIR}/music"
 
 note() {   # one line in the plugin log (kept writable for the fpp user the script runs as)
 	echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"
@@ -52,7 +53,7 @@ start() {
 	if [ -n "$lp" ] && ! grep -q marquee_names "/proc/$lp/cmdline" 2>/dev/null; then
 		rm -f "$DATA/marquee_names.pid"
 	fi
-	local run="env MARQUEE_PLUGIN=1 MARQUEE_NAMES_CONFIG=$CONF MARQUEE_DATA=$DATA MARQUEE_LOCK=$DATA/marquee_names.pid MARQUEE_LOG=$LOG python3 $SCRIPT"
+	local run="env MARQUEE_PLUGIN=1 MARQUEE_NAMES_CONFIG=$CONF MARQUEE_DATA=$DATA MARQUEE_LOCK=$DATA/marquee_names.pid MARQUEE_LOG=$LOG MARQUEE_MUSIC=$MUSIC python3 $SCRIPT"
 	[ "$(id -u)" = "0" ] && [ -f "$LOG" ] && chown "${FPPUSER:-fpp}:${FPPGROUP:-fpp}" "$LOG" 2>/dev/null
 	if [ "$(id -u)" = "0" ]; then
 		setsid nohup runuser -u "${FPPUSER:-fpp}" -- $run </dev/null >/dev/null 2>&1 &
@@ -73,10 +74,17 @@ stop() {
 	return 0
 }
 
+once() {   # the script for one job (put a playlist back, tidy up on uninstall), as the fpp user
+	local run="env MARQUEE_PLUGIN=1 MARQUEE_NAMES_CONFIG=$CONF MARQUEE_DATA=$DATA MARQUEE_LOG=$LOG MARQUEE_MUSIC=$MUSIC python3 $SCRIPT $1"
+	if [ "$(id -u)" = "0" ]; then runuser -u "${FPPUSER:-fpp}" -- $run; else $run; fi
+}
+
 case "$1" in
 	start) start ;;
 	stop) stop ;;
 	restart) stop; start ;;
+	restore) once --restore ;;
+	uninstall) once --uninstall ;;
 	status) if p=$(pid_running); then echo "running $p"; elif p=$(old_running); then echo "byhand $p"; else echo "stopped"; fi ;;
 	*) echo "usage: $0 start|stop|restart|status"; exit 1 ;;
 esac

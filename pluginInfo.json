@@ -3,7 +3,7 @@
 	"submissionToken": "fpp-320",
 	"name": "Marquee - Your Name in Lights",
 	"author": "Alateka Corporation (rremesar1-collab)",
-	"description": "Puts the first names kids send on your Marquee show website up on your matrix, TV or projector, between songs or during them. Runs the Marquee names script for you: paste the connection code from your website (Marquee -> Settings -> Names in Lights -> Connect your FPP) and it starts with FPP. It checks in with your own website (the address in the code) to fetch waiting names and your screen settings, and reports what's playing and its setup check back. During a Marquee Support session that you open on your website, it also sends this FPP's status, playlists and log there and can run a few fixes (setup check, names break playlists, restart). Spoken names and the names break audio are downloaded from your website into your music folder.",
+	"description": "Needs a WordPress website with the free Marquee plugin. Kids send their first name on your Marquee show website and this FPP puts it up on your matrix, TV or projector, between songs or during them. Paste the connection code from your website (Marquee -> Settings -> Names in Lights -> Connect your FPP) and it starts with FPP. It checks in with your website to get waiting names and your settings, and sends back what's playing, your playlists, sequences, schedule and overlay models, and its setup check. Your website can make this FPP start names breaks (between songs, in the middle of your show, or after it ends), skip your 'send your name' sequence, and stop your show playlists on a night you cancel; anyone who can get into your website's admin can do these. Names and pictures also go to any other FPP you set up as a screen. Spoken names are saved in music for up to 30 days and can be deleted from the plugin page.",
 	"homeURL": "https://github.com/rremesar1-collab/fpp-marquee",
 	"srcURL": "https://github.com/rremesar1-collab/fpp-marquee.git",
 	"bugURL": "https://github.com/rremesar1-collab/fpp-marquee/issues",
@@ -11,35 +11,46 @@
 	"allowUpdates": 1,
 	"releaseNotesStyle": "gitHistory",
 	"privacy": {
-		"summary": "Checks in with your own Marquee website to get the names kids send and puts them on your screens. Nothing goes anywhere else.",
+		"summary": "Sends your Marquee website (WordPress) what this FPP plays and how it's set up, and gets kids' names back. Names also go to other FPPs you set as screens. Your website can start and stop shows.",
 		"sends": [
 			{
 				"to": "your Marquee website",
-				"what": "what's playing, which names were shown, and this FPP's setup check",
-				"why": "so names go up at the right time and your website shows the setup check",
+				"what": "what's playing, and after each names break which names (by number) went up and were said",
+				"why": "so names go up at the right time and your website shows what happened",
 				"alwaysOn": false
 			},
 			{
 				"to": "your Marquee website",
-				"what": "this FPP's status, playlists, sequences and the plugin log",
-				"why": "so Marquee Support can see your FPP, only while you have a support session open",
+				"what": "every 10 min: playlist, sequence, schedule and overlay model names; plugin and FPP version",
+				"why": "lists to pick from on your website; FPP version: pictures need FPP 10, so older ones hide them",
+				"alwaysOn": false
+			},
+			{
+				"to": "your Marquee website",
+				"what": "this FPP's setup check (screens found, playlists, audio)",
+				"why": "so your website can show you what to fix",
+				"alwaysOn": false
+			},
+			{
+				"to": "your Marquee website",
+				"what": "status, playlists, sequences and the plugin log (no kids' names in it)",
+				"why": "so Marquee Support can see your FPP, only during a support session you open",
+				"alwaysOn": false
+			},
+			{
+				"to": "the FPP players you list",
+				"what": "kids' names and pictures, put up on an overlay model",
+				"why": "to show names on screens run by another FPP",
 				"alwaysOn": false
 			}
 		],
 		"collects": [
 			{
-				"what": "spoken names (short audio clips of kids' first names)",
+				"what": "spoken names (audio of kids' first names) and break music with names mixed in",
 				"about": "visitors",
-				"keptDays": null,
-				"canDelete": false,
-				"where": "music/ (files starting with marquee-voice-); the newest 300 are kept"
-			},
-			{
-				"what": "kids' first names, in the plugin log",
-				"about": "visitors",
-				"keptDays": null,
-				"canDelete": false,
-				"where": "plugin log"
+				"keptDays": 30,
+				"canDelete": true,
+				"where": "music/fpp-marquee-voice-*, -say-*, -names-mix-* (deleted after 30 days; button on the plugin page)"
 			},
 			{
 				"what": "kids' pictures (only if you turn them on on your website)",
@@ -58,17 +69,21 @@
 			},
 			{
 				"kind": "core-settings",
-				"what": "creates and updates the names break playlists (Names in Lights, Names in Lights 1 and 2) through FPP's API"
+				"what": "creates the Names in Lights playlists; may change yours to play website break audio (copy kept, undo button)"
+			},
+			{
+				"kind": "core-settings",
+				"what": "your website can start names breaks, skip your 'send your name' sequence and stop show playlists on a night you cancel"
 			}
 		],
 		"closedCode": false,
-		"other": "Marquee Support access: only while you have a support session open on your website, Marquee Support can ask this FPP to run the setup check, set up the names break playlists again, restart the names script or show a test name. Every one is shown to you in the support chat. The plugin's pages have no password, like FPP's own."
+		"other": "Your website controls parts of your show: anyone who can get into your website's admin can start names breaks (between songs, mid-show, or up to six after it ends) and stop the show playlists you pick under 'Names only during' on a night they cancel. A cancel lasts only that night and ends by itself even if the website is offline. What your website does with what it gets is up to it: Marquee Support sees it during a support session, and Marquee's help assistant, if you turn it on, sends the setup check to the AI service you pick. Marquee Support, only while you have a session open, can ask this FPP to run the setup check, set up the names break playlists again, restart the names script or show a test name; each is shown in the support chat. The website key is sent only in a header and the request body, never in a web address, and only to https:// websites. No kids' names are written to the log. Uninstalling removes the key, the plugin's files in music, its log and the playlists it made, and puts your names break playlist back; updating keeps them."
 	},
 	"versions": [
 		{
 			"minFPPVersion": "9.0",
 			"maxFPPVersion": "9.99",
-			"branch": "main",
+			"branch": "fpp9",
 			"sha": ""
 		},
 		{
